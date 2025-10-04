@@ -1,3 +1,5 @@
+import { verifyToken } from "../helpers/jwb.js";
+
 export const authMiddleware = (req, res, next) => {
   try {
     // Obtener token de la cookie
@@ -9,8 +11,11 @@ export const authMiddleware = (req, res, next) => {
     const decoded = verifyToken(token);
     // Almacenar datos del usuario
     req.user = decoded;
+    console.log("llego a auth middleware");
     next();
   } catch (error) {
+    console.log("aca el error");
+    console.error(error);
     res.status(500).json({ message: "Error interno del servidor" });
   }
 };
