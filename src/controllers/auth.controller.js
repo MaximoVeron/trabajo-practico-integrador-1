@@ -26,17 +26,6 @@ export const register = async (req, res) => {
 
     return res.status(201).json({ message: "Usuario registrado exitosamente" });
   } catch (error) {
-    console.error('Error en register:', error);
-    
-    // Si es error de validación de Sequelize
-    if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(400).json({ 
-        message: "Error de validación", 
-        error: error.message,
-        details: error.errors?.map(e => e.message) 
-      });
-    }
-    
     return res
       .status(500)
       .json({ message: "Error al registrar usuario", error: error.message });
@@ -77,7 +66,6 @@ export const login = async (req, res) => {
 
     return res.json({ message: "Login exitoso" });
   } catch (error) {
-    console.error('Error en login:', error);
     return res
       .status(500)
       .json({ message: "Error en login", error: error.message });
@@ -89,7 +77,6 @@ export const logout = (req, res) => {
     res.clearCookie("token"); // Eliminar cookie del navegador
     return res.status(200).json({ message: "Logout exitoso" });
   } catch (error) {
-    console.error('Error en logout:', error);
     return res
       .status(500)
       .json({ message: "Error en logout", error: error.message });
