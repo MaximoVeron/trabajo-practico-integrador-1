@@ -1,21 +1,15 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
+import ArticleModel from "./article.model.js";
+import TagModel from "./tag.model.js";
 
-const ArticleTag = sequelize.define(
+const ArticleTagModel = sequelize.define(
   "ArticleTag",
   {
     id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
       autoIncrement: true,
-      allowNull: false,
-    },
-    article_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    tag_id: {
-      type: DataTypes.INTEGER,
       allowNull: false,
     },
   },
@@ -35,4 +29,18 @@ const ArticleTag = sequelize.define(
   }
 );
 
-export default ArticleTag;
+// Relaciones muchos-a-muchos
+ArticleModel.belongsToMany(TagModel, {
+  through: ArticleTagModel,
+  foreignKey: "article_id",
+  otherKey: "tag_id",
+  as: "tags",
+});
+TagModel.belongsToMany(ArticleModel, {
+  through: ArticleTagModel,
+  foreignKey: "tag_id",
+  otherKey: "article_id",
+  as: "articles",
+});
+
+export default ArticleTagModel;

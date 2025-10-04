@@ -1,7 +1,8 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
+import UserModel from "./user.model.js";
 
-const Profile = sequelize.define(
+const ProfileModel = sequelize.define(
   "Profile",
   {
     id: {
@@ -9,11 +10,6 @@ const Profile = sequelize.define(
       primaryKey: true,
       autoIncrement: true,
       allowNull: false,
-    },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      unique: true,
     },
     first_name: {
       type: DataTypes.STRING(50),
@@ -46,4 +42,8 @@ const Profile = sequelize.define(
   }
 );
 
-export default Profile;
+// Relaciones corregidas
+UserModel.hasOne(ProfileModel, { foreignKey: "user_id", as: "profile" });
+ProfileModel.belongsTo(UserModel, { foreignKey: "user_id", as: "user" });
+
+export default ProfileModel;

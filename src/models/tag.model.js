@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
 
-const Tag = sequelize.define(
+const TagModel = sequelize.define(
   "Tag",
   {
     id: {
@@ -26,4 +26,4 @@ const Tag = sequelize.define(
   }
 );
 
-export default Tag;
+export default TagModel;

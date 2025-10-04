@@ -1,7 +1,8 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/db.js";
+import UserModel from "./user.model.js";
 
-const Article = sequelize.define(
+const ArticleModel = sequelize.define(
   "Article",
   {
     id: {
@@ -27,10 +28,6 @@ const Article = sequelize.define(
       allowNull: false,
       defaultValue: "published",
     },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
   },
   {
     // Configuraciones del modelo
@@ -42,4 +39,7 @@ const Article = sequelize.define(
   }
 );
 
-export default Article;
+UserModel.hasMany(ArticleModel, { foreignKey: "author_id", as: "articles" });
+ArticleModel.belongsTo(UserModel, { foreignKey: "author_id", as: "author" });
+
+export default ArticleModel;
