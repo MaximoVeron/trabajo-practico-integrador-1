@@ -1,0 +1,49 @@
+import { DataTypes } from "sequelize";
+import sequelize from "../config/db.js";
+
+const Profile = sequelize.define(
+  "Profile",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+      allowNull: false,
+    },
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      unique: true,
+    },
+    first_name: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    last_name: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    biography: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    avatar_url: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    birth_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+  },
+  {
+    // Configuraciones del modelo
+    tableName: "profiles",
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+    underscored: true, // Usa snake_case para los nombres de columnas
+  }
+);
+
+export default Profile;

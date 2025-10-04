@@ -1,0 +1,38 @@
+import { DataTypes } from "sequelize";
+import sequelize from "../config/db.js";
+
+const ArticleTag = sequelize.define(
+  "ArticleTag",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+      allowNull: false,
+    },
+    article_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    tag_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+  },
+  {
+    // Configuraciones del modelo
+    tableName: "article_tags",
+    timestamps: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+    underscored: true, // Usa snake_case para los nombres de columnas
+    indexes: [
+      {
+        unique: true,
+        fields: ["article_id", "tag_id"], // Índice único compuesto para evitar duplicados
+      },
+    ],
+  }
+);
+
+export default ArticleTag;
