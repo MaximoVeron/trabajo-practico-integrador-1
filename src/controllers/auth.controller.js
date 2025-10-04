@@ -72,6 +72,32 @@ export const login = async (req, res) => {
   }
 };
 
+export const getProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // ✅ Buscar perfil por user_id (no por id del perfil)
+    const profile = await ProfileModel.findOne({
+      where: { user_id: parseInt(userId) },
+    });
+
+    if (!profile) {
+      return res
+        .status(404)
+        .json({ message: "No se encontró el perfil del usuario" });
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Perfil encontrado", data: profile });
+  } catch (error) {
+    console.error("Error en getProfile:", error);
+    return res
+      .status(500)
+      .json({ message: "Error al obtener el perfil", error: error.message });
+  }
+};
+
 export const logout = (req, res) => {
   try {
     res.clearCookie("token"); // Eliminar cookie del navegador
