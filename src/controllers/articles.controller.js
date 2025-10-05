@@ -1,21 +1,48 @@
 import ArticleModel from "../models/article.model.js";
 
 // ●  POST /api/articles → Crear artículo. (usuario autenticado)
+import TagModel from "../models/tag.model.js";
+
 export const createArticle = async (req, res) => {
   try {
-    const newArticle = await ArticleModel.create(req.body);
+    // 1. Separamos los tags del resto de datos
+    const { tags, ...articleData } = req.body;
 
-    if (!newArticle) {
-      return res.status(400).json({ message: "algo salio mal" });
+    // 2. Creamos el artículo
+    const newArticle = await ArticleModel.create({
+      ...articleData,
+      author_id: req.user.id, // Agregamos automáticamente el autor
+    });
+
+    // 3. Si hay tags, las procesamos
+    if (tags && tags.length > 0) {
+      // Por cada tag que nos envían
+      for (const tagName of tags) {
+        // Buscamos o creamos la tag
+        const [tag] = await TagModel.findOrCreate({
+          where: { name: tagName.toLowerCase() },
+        });
+
+        // Asociamos la tag al artículo
+        await newArticle.addTag(tag);
+      }
+
+      // Recargamos el artículo para incluir las tags
+      await newArticle.reload({
+        include: ["tags"],
+      });
     }
 
-    return res
-      .status(200)
-      .json({ message: "usuario creado correctamente", data: newArticle });
+    return res.status(201).json({
+      message: "Artículo creado correctamente",
+      data: newArticle,
+    });
   } catch (error) {
-    return res
-      .status(500)
-      .json({ message: "error interno del servidor", error: error.message });
+    console.error("Error al crear artículo:", error);
+    return res.status(500).json({
+      message: "Error interno del servidor",
+      error: error.message,
+    });
   }
 };
 
@@ -103,12 +130,16 @@ export const userArticles = async (req, res) => {
 // ●  PUT /api/articles/:id → Actualizar artículo (solo autor o admin).
 export const updateArticle = async (req, res) => {
   try {
-    // Verificar si el artículo existe y no está eliminado
+    // 1. Separamos los tags del resto de datos
+    const { tags, ...articleData } = req.body;
+
+    // 2. Verificar si el artículo existe y no está eliminado
     const article = await ArticleModel.findOne({
       where: {
         id: req.params.id,
         deleted_at: null,
       },
+      include: ["tags"], // Incluimos las tags actuales
     });
 
     if (!article) {
@@ -118,7 +149,7 @@ export const updateArticle = async (req, res) => {
       });
     }
 
-    // Verificar si el usuario es el autor o admin
+    // 3. Verificar si el usuario es el autor o admin
     if (article.author_id !== req.user.id && req.user.role !== "admin") {
       return res.status(403).json({
         message: "No tienes permiso para actualizar este artículo",
@@ -126,23 +157,27 @@ export const updateArticle = async (req, res) => {
       });
     }
 
-    // Realizar la actualización
-    const [updatedRows] = await ArticleModel.update(req.body, {
-      where: {
-        id: req.params.id,
-        deleted_at: null,
-      },
-    });
+    // 4. Actualizar los datos básicos del artículo
+    await article.update(articleData);
 
-    if (updatedRows === 0) {
-      return res.status(400).json({
-        message: "No se pudo actualizar el artículo",
-        data: null,
-      });
+    // 5. Si enviaron tags nuevas, actualizarlas
+    if (tags && Array.isArray(tags)) {
+      // Primero removemos todas las tags actuales
+      await article.setTags([]);
+
+      // Agregamos las nuevas tags una por una
+      for (const tagName of tags) {
+        const [tag] = await TagModel.findOrCreate({
+          where: { name: tagName.toLowerCase() },
+        });
+        await article.addTag(tag);
+      }
     }
 
-    // Obtener el artículo actualizado
-    const updatedArticle = await ArticleModel.findByPk(req.params.id);
+    // 6. Obtener el artículo actualizado con sus tags
+    const updatedArticle = await ArticleModel.findByPk(req.params.id, {
+      include: ["tags"],
+    });
 
     return res.status(200).json({
       message: "Artículo actualizado correctamente",
