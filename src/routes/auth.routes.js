@@ -8,10 +8,10 @@ import {
 } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 
-const authRoutes = Router();
-authRoutes.post("/register", register);
-authRoutes.post("/login", login);
-authRoutes.get("/profile", authMiddleware, getProfile);
-authRoutes.put("/profile", authMiddleware, updateProfile);
-authRoutes.post("/logout", logout);
-export default authRoutes;
+const authRouter = Router();
+authRouter.post("/register", register);
+authRouter.post("/login", login);
+authRouter.get("/profile", authMiddleware, getProfile);
+authRouter.put("/profile", authMiddleware, updateProfile);
+authRouter.post("/logout", logout);
+export default authRouter;
